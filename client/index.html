@@ -636,25 +636,38 @@ main.chat-mode{overflow:hidden;display:flex;flex-direction:column;padding-bottom
   .task-compose{margin-top:var(--s1)}
   #pullHint{height:40px}
 }
-/* 键盘弹起（竖屏小视口）：按「有键盘」处理，导航让位。
- * 注意别再给 nav 写 display:none —— 显隐的唯一事实源是 syncBottomInset()：
- * CSS 的 !important 级联会压过它写的内联样式，这里再藏一次就等于把判据掰弯；
- * 而实测里真正把 874×402 横屏也一起藏掉的，是「横屏视口恰好也够小」这一类模糊判据。
- * 这里只负责把纵向的空间省出来（按钮、头像、间距），藏不藏交给 JS 按 chat-mode 决定。 */
-@media (max-height:430px) and (orientation:portrait){
+/* 键盘弹起（矮视口）：按「有键盘」处理，导航让位。
+ * 注意四条（每一条都是实测踩出来的，别随手删）：
+ *  1) 不再给 nav 写 display:none —— 显隐的唯一事实源是 syncBottomInset()，CSS 再藏一次
+ *     等于把判据掰弯（874×402 横屏就因此整条导航消失过）。
+ *  2) 判据不能带 orientation:portrait：视口 360×340（宽>高）会被浏览器算成横屏，
+ *     于是键盘态的规则一条都不生效，K2 卡在 117px。这里按高度判断；横屏手机（vh≈402）
+ *     有自己的 1023/520 工具栏档位，两者不冲突。
+ *  3) 底部预留必须用 calc(var(--safe-bottom) + var(--nav-h))，不能写成只有 --safe-bottom：
+ *     main.chat-mode 的预留是「手势条 + 导航高度」，键盘态下导航被藏（--nav-h=0）时它才自然
+ *     退化成只剩安全区。曾经在键盘态写成 main,main.chat-mode{padding-bottom:var(--safe-bottom)}，
+ *     那个选择器 specificity 更高，在 820×1180 平板上把预留压成 20px，输入栏压进导航 55px；
+ *     改成只写 main{padding-bottom:var(--safe-bottom)} 又反过来被 main.chat-mode 盖掉，
+ *     键盘态仍预留 89px、聊天区卡在 115px。两个都错，正解是保持原式、只靠 --nav-h 归零。
+ *  4) 顶栏高度别想压到 72px 以下：36+22（字阶）+16 只差 2px 溢出，省 8px 得连字号一起动，
+ *     不值得。真正的大头是 40px 的 #pullHint —— 它挂在聊天区上方、平时只靠 opacity 隐藏，
+ *     键盘态下既看不见又白占，display:none 直接还 40px 给聊天区。 */
+@media (max-height:430px){
   /* 360×340（键盘展开）实测：聊天区 94px，缺口 26px。
-   * 这里把 compose 的 4px 内边距 + 发送键 38 缩到 36、头像 32→28、
-   * 顶栏上下各 12→8、消息行间距 8→4，一次性让出 30px 以上。 */
+   * 这里把输入栏内边距/按钮 4+38 缩到 2+34、头像 32→26、消息内边距 12/16→8/12、
+   * 顶栏上下 12→8、消息行间距 8→4，再去掉下拉提示的 40px，一次让出 75px 左右。 */
   main,main.chat-mode{padding-bottom:calc(var(--safe-bottom) + var(--nav-h))}
-  header{padding-top:calc(var(--safe-top) + var(--s2));padding-bottom:var(--s2)}
+  header{min-height:40px;padding-top:calc(var(--safe-top) + var(--s2));padding-bottom:var(--s2)}
   #status{height:24px;padding:0 var(--s2)}
+  #pullHint{display:none}
   .chips{display:none}
   .msg-row{margin:var(--s1) 0}
-  .avatar{width:28px;height:28px}
+  .avatar{width:26px;height:26px;font-size:0}
+  .msg{padding:var(--s2) var(--s3);line-height:1.45}
+  .chat{padding-top:0;padding-bottom:0}
   .task-compose{padding:2px;margin-top:2px}
   .task-compose textarea{min-height:30px;padding:5px 0;padding-left:var(--s2);max-height:72px}
   #sendTask,.compose-icon{width:34px;height:34px;min-width:34px}
-  .chat{padding-bottom:0}
 }
 /* 820 档：大平板任务 Tab 双列（聊天 + 状态侧栏）。
  * 侧栏只在超宽屏出现，竖屏平板仍然单列，避免把聊天压窄。 */
@@ -1112,13 +1125,13 @@ document.querySelectorAll('#themeSeg [data-theme]').forEach(b => {
  * 做法：nav 的布局盒本身就有真实高度 h（含安全区），把它写回 --nav-h，
  * main / 弹层 / toast / basketBar 的底部预留就永远对得上，不需要额外的探针元素
  * （之前在 nav 里塞过一个 <i> 量尺：nav 是 flex 容器，它会被拉伸成 52px 高的一行，反而把导航撑高）。
- * 再决定藏不藏导航。键盘弹起后竖屏视口只剩 ~340~500px，据此设阈值：
- *  - 竖屏聊天页且 vh < 480 → 键盘弹起，导航让位；其它 Tab 更保守，vh < 360 才藏。
- *  - 横屏 / 平板永不隐藏：横屏手机视口 390~430 高，跟「竖屏+键盘」几乎重合，
- *    「够小就藏」会误伤（实测 874×402 横屏被当成键盘态，导航整条消失）。
- *    横屏的 chat-room 下限在响应式测试里是 40% vh，不需要靠藏导航来凑。
+ * 再决定藏不藏导航。键盘弹起后视口只剩 ~340~500px，据此设阈值：
+ *  - 聊天页且 vh < 480 → 键盘弹起，导航让位；其它 Tab 更保守，vh < 360 才藏。
+ *  - 不按 orientation 判断：360×340 这种「宽>高」的键盘态会被浏览器算成横屏，
+ *    一旦加了 `orientation:portrait` 条件，键盘态下导航根本不藏（实测 chat=115px）。
+ *    横屏手机（vh≈402）单独的 1023/520 档位把导航压扁，两边不会打架。
  *  - 一旦判定过键盘态，恢复阈值抬到最大记录值 +60 防抖。 */
-const KB_NAV_MAX = 480;      // 竖屏聊天页：vh 小于它按键盘弹起处理
+const KB_NAV_MAX = 480;      // 聊天页：vh 小于它按键盘弹起处理
 const KB_GLOBAL_MAX = 360;   // 其它 Tab：更保守
 let kbRestoreAt = 0;
 function syncBottomInset() {
@@ -1127,19 +1140,17 @@ function syncBottomInset() {
   if (!nav || !main) return 0;
   const root = document.documentElement.style;
   const vh = window.innerHeight;
-  const portrait = vh >= window.innerWidth;
 
   const chatTab = main.classList.contains('chat-mode');
   // ✅ 键盘弹起看的是「视口可用高度 vh」，不是导航高度 h——两者量纲不同，
   // 拿 h 去比阈值会恒成立（h 最大也就 ~90px），于是 --nav-h 永远写 0、
   // 底部预留整体消失，输入栏压进导航 55px。这个坑已经踩过一次。
   const avail = vh;
-  if (chatTab && portrait && avail < KB_NAV_MAX) kbRestoreAt = Math.max(kbRestoreAt, avail);
+  if (chatTab && avail < KB_NAV_MAX) kbRestoreAt = Math.max(kbRestoreAt, avail);
 
-  const hideNav = !portrait ? false
-    : chatTab
-      ? (avail < KB_NAV_MAX || (kbRestoreAt > 0 && avail < kbRestoreAt + 60))
-      : avail < KB_GLOBAL_MAX;
+  const hideNav = chatTab
+    ? (avail < KB_NAV_MAX || (kbRestoreAt > 0 && avail < kbRestoreAt + 60))
+    : avail < KB_GLOBAL_MAX;
 
   // 导航显隐以这里为唯一事实源：CSS 里 media 查询的 nav{display:none} 只是无 JS 时的兜底，
   // 内联样式优先级更高，两边判据不同也不会互相打架（否则 --nav-h 和实际显示对不上）。
