@@ -1,0 +1,5 @@
+# im-remotepc bundle 层：把插件插入宿主插件树。
+# 用户可在 profile 的 cordis.patch.yml 里给 im-remotepc 行提供 config。
+- insert:
+    - id: im-remotepc
+      name: im-remotepc

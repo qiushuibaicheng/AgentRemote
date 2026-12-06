@@ -1,0 +1,40 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 密钥：永远不要提交
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 日志
+*.log
+logs/
+
+# 构建中间产物（android-app/build/debug.jks 是签名密钥，必须保留）
+android-app/build/apk.*/
+android-app/build/*.apk
+android-app/build/*.dex
+android-app/build/classes/
+android-app/build/gen/
+android-app/build/dex/
+android-app/build/stage/
+android-app/AgentRemote.apk.idsig
+
+# 打包产物
+dist/
+stage/
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# 测试临时产物
+test/.tmp/
+*.tmp

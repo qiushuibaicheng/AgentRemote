@@ -1,0 +1,43 @@
+# HTTPS 版本：frps 需要 vhostHTTPSPort = 443
+# 手机用 https://你的域名 访问，WebCodecs / 剪贴板 API 才可用
+serverAddr = "你的 frp 服务器地址"
+serverPort = 7000
+auth.token = "换成你自己的 token"
+
+# 控制台 API：配对、文件浏览、任务、WebSocket 信令
+# 走 frp 的 https2http 插件，并终止 TLS
+[[proxies]]
+name = "agent-console-https"
+type = "https"
+customDomains = ["rpc.example.com"]
+
+[proxies.plugin]
+type = "https2http"
+localAddr = "127.0.0.1:8787"
+crtPath = "./server.crt"
+keyPath = "./server.key"
+hostHeaderRewrite = "127.0.0.1"
+requestHeaders.set.x-from-where = "frp"
+
+# WebRTC 媒体：werift 绑定在 18788/18789，frp 必须把两个端口都映射
+[[proxies]]
+name = "agent-media-a"
+type = "udp"
+localIP = "127.0.0.1"
+localPort = 18788
+remotePort = 18788
+
+[[proxies]]
+name = "agent-media-b"
+type = "udp"
+localIP = "127.0.0.1"
+localPort = 18789
+remotePort = 18789
+
+# 手机获取 srflx 候选用的 STUN 应答器
+[[proxies]]
+name = "agent-stun"
+type = "udp"
+localIP = "127.0.0.1"
+localPort = 18790
+remotePort = 18790
