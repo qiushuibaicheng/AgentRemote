@@ -179,7 +179,7 @@ class Cdp {
   // ── 主题切换 ──
   await cdp.eval(`switchTab('me')`);
   await wait(300);
-  await check('主题切换控件存在', `document.querySelectorAll('#themeSeg [data-theme]').length`, 3);
+  await check('主题切换控件存在', `document.querySelectorAll('#themeSeg [data-theme]').length`, 4);
   await cdp.eval(`setTheme('light')`);
   await wait(250);
   await check('切到浅色主题', `document.documentElement.getAttribute('data-theme')`, 'light');

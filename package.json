@@ -21,7 +21,8 @@
     "start": "node agent/index.js",
     "test": "node test/input.test.js && node test/fs.test.js && node test/tts.test.js && node test/agent-server.test.js && node test/plugin.test.js",
     "test:ui": "node test/ui.smoke.js && node test/ui.loupe.js && node test/ui.tts.js && node test/ui.e2e.js && node test/ui.visual.js",
-    "test:all": "npm test && npm run test:ui",
+    "test:layout": "node --test test/ui.audit.test.js && node --test test/ui.responsive.test.js && node --test test/ui.keyboard.test.js && node --test test/ui.landscape-compose.test.js",
+    "test:all": "npm test && npm run test:ui && npm run test:layout",
     "pack": "powershell -ExecutionPolicy Bypass -File tools/pack.ps1"
   },
   "dependencies": {

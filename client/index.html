@@ -9,14 +9,29 @@
 :root{
   /* 海洋配色：深色主题带一点深海蓝的层次，不再是纯灰黑 */
   --bg:#0A1220;--surface:#131E30;--surface2:#1A2740;--surface3:#22324E;
-  --line:#25334C;--line2:#334662;
-  --fg:#EAF1FB;--fg2:#B6C6DC;--muted:#7A8CA6;
+  --line:#2E3F5B;--line2:#5A7295;
+  --fg:#EAF1FB;--fg2:#B6C6DC;--muted:#8A9CB6;
   --accent:#4E9AF7;--accent-soft:rgba(78,154,247,.15);
   --accent2:#5FD3F3;
   /* 渐变端点：让 logo / 用户气泡 / 发送键共用一套深色端，避免各写各的 hex */
   --accent-deep:#3F6FD0;--accent-mid:#3F7FE0;--accent-light:#6AA0FF;--brand-a:#4F8DF7;--brand-b:#3B5FDB;
   --ok:#3DD68C;--warn:#F5B14C;--danger:#E5484D;
   --radius:16px;--radius-s:11px;
+  /* 字阶：只保留 6 级，正文 15px（手机上 12.5-13.5px 的正文是看审计时被点名的原罪） */
+  --fs-caption:11px;--fs-meta:12px;--fs-label:13px;--fs-body:15px;--fs-title:17px;--fs-h1:22px;
+  /* 圆角标尺：4 级 + 胶囊。旧代码里有 8/9/10/11/12/14/18/22 八套圆角，是"低端感"的主要来源 */
+  --r-xs:8px;--r-sm:12px;--r-md:16px;--r-lg:20px;--r-pill:999px;
+  /* 间距网格：所有纵向/横向间距只能从这 8 个值里取 */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:32px;--s8:40px;
+  /* 控件高度：44 是触控下限，40 留给"行内小按钮"，32 只给图标按钮 */
+  --h-ctl:44px;--h-sm:40px;--h-icon:32px;
+  /* 安全区：截图脚本注入 --safe-top/--safe-bottom 来模拟刘海与手势条；
+   * 真机上它们为空，自动回落到 env()。旧代码只读 env()，导致 4 张截图里刘海区完全是假的。 */
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  /* 导航占位：导航实际高度 = 上内边距 + 按钮 + 下内边距 + 手势条。
+   * 这里多留 8px，保证聊天输入栏/最后一行永远不被导航压住（旧版差 8px 被盖住）。 */
+  --nav-h:76px;
   /* 语义色：代码块/浮层/终端等需要独立于主表面的底色，浅色主题下要能跟着变 */
   --code-bg:#091019;--code-fg:#D6E2F2;--code-inline:#E4C07A;
   --link:#8CC4FF;--em:#BBD2F7;--accent-text:#8CC4FF;
@@ -27,16 +42,40 @@
 /* 浅色主题：跟随系统或手动切换。用 data-theme 覆盖变量，其余样式无需改动。 */
 :root[data-theme="light"]{
   --bg:#F4F7FB;--surface:#FFFFFF;--surface2:#EDF2F9;--surface3:#E0E8F3;
-  --line:#DCE4EF;--line2:#C5D2E3;
-  --fg:#0F1A2A;--fg2:#3A4A61;--muted:#7386A0;
+  --line:#DDE5EF;--line2:#788CA6;
+  --fg:#0F1A2A;--fg2:#3A4A61;--muted:#5C708C;
   --accent:#2C7BE5;--accent-soft:rgba(44,123,229,.10);
   --accent2:#0FA5C4;
   --accent-deep:#1D5FC0;--accent-mid:#2C7BE5;--accent-light:#5B9BF0;--brand-a:#2C7BE5;--brand-b:#1D5FC0;
-  --ok:#12915A;--warn:#B26A06;--danger:#CE2A2F;
+  --ok:#0B7047;--warn:#8A5200;--danger:#C42A2F;
   --code-bg:#F6F9FC;--code-fg:#1B2735;--code-inline:#B4530A;
   --link:#1B62C9;--em:#2A4E86;--accent-text:#1B62C9;
   --overlay:#FFFFFF;--panel:#F6F9FC;--panel2:#FFFFFF;--screen-bg:#E6EDF7;
   --basket-bg:#E3EEFD;
+  color-scheme:light;
+}
+/* ================= 暖色调主题 =================
+ * 思路：不推翻结构，只换一套「纸感」色板。
+ *   - 背景不用纯白，用带一点米黄的纸色，长时间看不刺眼
+ *   - 强调色用琥珀/橘，比蓝色更有温度，也不跟"错误红"撞
+ *   - 表面用暖白，阴影用暖褐而不是纯黑（纯黑阴影在浅底上显脏）
+ * 命名沿用同一批变量，所以所有组件自动跟着变，不需要逐个改样式。 */
+:root[data-theme="warm"]{
+  --bg:#FBF6EC;--surface:#FFFDF8;--surface2:#F6EEE0;--surface3:#EEE2CE;
+  --line:#EDE3D2;--line2:#9C8562;
+  --fg:#2B2118;--fg2:#5A4A3A;--muted:#7A6750;
+  --accent:#C2762A;--accent-soft:rgba(194,118,42,.11);
+  --accent2:#E0A458;
+  --accent-deep:#A85E1C;--accent-mid:#C2762A;--accent-light:#E0A458;--brand-a:#D9944A;--brand-b:#A85E1C;
+  --ok:#226B43;--warn:#8A5200;--danger:#B23428;
+  --code-bg:#F5EDDF;--code-fg:#3A2C1E;--code-inline:#A85E1C;
+  --link:#A85E1C;--em:#6B4A28;--accent-text:#A85E1C;
+  --overlay:#FFFDF8;--panel:#F8F1E5;--panel2:#FFFDF8;--screen-bg:#E8DCC8;
+  --basket-bg:#F6E7CE;
+  /* 暖色阴影：褐色透明，比 rgba(0,0,0,.x) 在纸色背景上更自然 */
+  --shadow-1:0 1px 2px rgba(96,68,38,.06),0 1px 3px rgba(96,68,38,.08);
+  --shadow-2:0 4px 14px rgba(96,68,38,.10);
+  --shadow-3:0 10px 30px rgba(96,68,38,.16);
   color-scheme:light;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -54,29 +93,29 @@ button{cursor:pointer;border:0;background:none}
 .hidden{display:none!important}
 /* 键盘可达性：全局焦点环。输入框用 border-color 表示聚焦（视觉更轻），
  * 其余可交互元素统一给 2px 语义色焦点环（gates P0#2）。 */
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
 input:focus-visible,textarea:focus-visible{outline:none}
 svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 
 /* ---------- 配对页 ---------- */
 #pair{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;max-width:400px;margin:0 auto;padding:0 28px}
-.logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--brand-a),var(--brand-b));display:flex;align-items:center;justify-content:center;margin-bottom:20px;box-shadow:0 8px 28px rgba(79,141,247,.35)}
+.logo{width:64px;height:64px;border-radius:var(--r-lg);background:linear-gradient(135deg,var(--brand-a),var(--brand-b));display:flex;align-items:center;justify-content:center;margin-bottom:20px;box-shadow:0 8px 28px rgba(79,141,247,.35)}
 .logo svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#pair h1{font-size:24px;font-weight:700;margin:0 0 6px}
-#pair .sub{color:var(--muted);font-size:14px;margin:0 0 32px}
-#pair input{width:100%;padding:16px;border:1px solid var(--line2);border-radius:var(--radius);background:var(--surface);font-size:22px;text-align:center;letter-spacing:8px;font-variant-numeric:tabular-nums;outline:none;transition:border-color .15s}
+#pair h1{font-size:var(--fs-h1);font-weight:700;margin:0 0 6px}
+#pair .sub{color:var(--muted);font-size:var(--fs-body);margin:0 0 32px}
+#pair input{width:100%;padding:16px;border:1px solid var(--line2);border-radius:var(--radius);background:var(--surface);font-size:var(--fs-h1);text-align:center;letter-spacing:8px;font-variant-numeric:tabular-nums;outline:none;transition:border-color .15s}
 #pair input:focus{border-color:var(--accent)}
-#pair button[type=submit]{width:100%;margin-top:14px;padding:15px;border-radius:var(--radius);background:var(--accent);color:#fff;font-size:16px;font-weight:600}
+#pair button[type=submit]{width:100%;margin-top:14px;padding:15px;border-radius:var(--radius);background:var(--accent);color:#fff;font-size:var(--fs-title);font-weight:600}
 #pair button:active{opacity:.85}
-#pairErr{color:var(--danger);font-size:13px;min-height:20px;margin:12px 0 0}
+#pairErr{color:var(--danger);font-size:var(--fs-label);min-height:20px;margin:12px 0 0}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .shake{animation:shake .25s}
 
 /* ---------- 主框架 ---------- */
-#app{display:flex;flex-direction:column;height:100dvh}
-header{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
-header .ttl{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700}
-#status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+#app{position:relative;display:flex;flex-direction:column;height:100dvh}
+header{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:calc(var(--safe-top) + var(--s3)) var(--s4) var(--s3)}
+header .ttl{display:flex;align-items:center;gap:10px;font-size:var(--fs-title);font-weight:700}
+#status{display:flex;align-items:center;gap:6px;font-size:var(--fs-meta);font-weight:500;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:5px var(--s3);border-radius:var(--r-pill);height:28px}
 #status .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
 #status.on{color:var(--ok)}#status.on .dot{background:var(--ok);box-shadow:0 0 6px var(--ok)}
 #status.reconn{color:var(--warn)}#status.reconn .dot{background:var(--warn)}
@@ -86,31 +125,39 @@ header .ttl{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:
 #status.busy #statusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes statusPulse{0%,100%{opacity:.3;transform:scale(.85)}50%{opacity:1;transform:scale(1.3)}}
 @media (prefers-reduced-motion:reduce){#status.busy .dot{animation:none;opacity:1}}
-main{flex:1;overflow-y:auto;padding:4px 16px calc(env(safe-area-inset-bottom) + 86px)}
-nav{position:absolute;left:0;right:0;bottom:0;display:flex;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(18px) saturate(1.2);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:11px;padding:7px 0;border-radius:12px}
-nav button.on{color:var(--accent)}
-nav button.on svg{filter:drop-shadow(0 0 6px rgba(79,141,247,.5))}
+main{flex:1;overflow-y:auto;padding:var(--s1) var(--s4) calc(var(--safe-bottom) + var(--nav-h))}
+nav{position:absolute;left:0;right:0;bottom:0;display:flex;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(18px) saturate(1.2);border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);padding-top:var(--s1);padding-left:var(--s2);padding-right:var(--s2);padding-bottom:calc(var(--safe-bottom) + 6px)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:var(--fs-caption);font-weight:500;padding:var(--s1) 0;border-radius:var(--r-sm);background:none;border:0;min-height:52px;transition:color .15s}
+nav button svg.ic{width:24px;height:24px;stroke-width:1.7}
+nav button.on{color:var(--accent);font-weight:600}
+nav button.on svg{filter:none}
+/* 宽屏（横屏手机 / 平板）：按钮被 flex:1 拉成 200px 宽的巨块，拇指够不到。
+ * 给导航一个阅读列宽并居中，按钮固定回 104~120px。 */
+@media (min-width:600px){
+  nav{justify-content:center}
+  nav button{flex:0 1 120px}
+}
 /* 底部导航未读角标 */
 nav button{position:relative}
 .nav-badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;
-  border-radius:8px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;line-height:16px;
+  border-radius:var(--r-xs);background:var(--danger);color:#fff;font-size:var(--fs-caption);font-weight:700;line-height:16px;
   text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 
 /* ---------- 通用 ---------- */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--surface2);border:1px solid var(--line2);border-radius:var(--radius-s);padding:9px 14px;font-size:14px;color:var(--fg)}
-.btn.primary{background:var(--accent);border-color:transparent;color:#fff;font-weight:600}
-.btn.danger{background:rgba(229,72,77,.12);border-color:rgba(229,72,77,.4);color:var(--danger)}
-.btn.icon{padding:9px;border-radius:var(--radius-s)}
-.btn:active{opacity:.8}
-.sect-label{font-size:12px;color:var(--muted);margin:18px 2px 8px;font-weight:600;letter-spacing:.5px}
-#toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%) translateY(8px);background:var(--overlay);border:1px solid var(--line2);color:var(--fg);padding:10px 18px;border-radius:999px;font-size:13px;z-index:99;opacity:0;transition:.2s;pointer-events:none;max-width:80vw;text-align:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s4);margin-bottom:var(--s3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;background:var(--surface2);border:1px solid var(--line2);border-radius:var(--r-sm);padding:0 var(--s4);font-size:var(--fs-body);font-weight:500;color:var(--fg)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.danger{background:transparent;border-color:transparent;color:var(--danger);font-weight:600}
+.btn.icon{padding:0;min-width:var(--h-ctl);border-radius:var(--r-xs)}
+.btn:active{opacity:.82;transform:scale(.985)}
+.btn.tertiary{background:transparent;border-color:transparent;color:var(--accent);font-weight:600}
+.sect-label{font-size:var(--fs-caption);color:var(--muted);margin:var(--s5) var(--s1) var(--s2);font-weight:600;letter-spacing:.5px}
+#toast{position:absolute;left:50%;bottom:calc(var(--safe-bottom) + var(--nav-h) + var(--s5));transform:translateX(-50%) translateY(8px);background:var(--overlay);border:1px solid var(--line2);color:var(--fg);padding:10px 18px;border-radius:var(--r-pill);font-size:var(--fs-label);z-index:99;opacity:0;transition:.2s;pointer-events:none;max-width:80vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 /* 全局审批角标：用户停在文件/屏幕页时也能看到 Agent 在等确认 */
-.approval-banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 62px);z-index:80;
+.approval-banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--safe-top) + 60px);z-index:80;
   background:rgba(245,177,76,.16);border:1px solid rgba(245,177,76,.6);color:var(--warn);
-  padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;
+  padding:9px 16px;border-radius:var(--r-pill);font-size:var(--fs-label);font-weight:600;
   box-shadow:0 6px 20px rgba(0,0,0,.45);animation:bannerIn .22s ease-out}
 @keyframes bannerIn{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 .spin{width:16px;height:16px;border:2px solid var(--line2);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;margin:24px auto}
@@ -118,68 +165,69 @@ nav button{position:relative}
 
 /* ---------- 文件 Tab ---------- */
 .searchbar{display:flex;gap:8px;margin-bottom:12px}
-.searchbar .box{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:0 12px}
-.searchbar input{flex:1;background:none;border:0;outline:none;padding:11px 0;font-size:14px}
+.searchbar{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s3)}
+.searchbar .box{flex:1;display:flex;align-items:center;gap:var(--s2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 var(--s3);min-height:var(--h-ctl)}
+.searchbar input{flex:1;background:none;border:0;outline:none;padding:11px 0;font-size:var(--fs-body)}
 .searchbar svg{color:var(--muted)}
 .pathcard{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:10px 12px;margin-bottom:12px}
-.pathcard code{flex:1;font-size:12.5px;color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.pathcard .btn{padding:6px;border-radius:8px}
-.crumb{font-size:12px;color:var(--muted);margin:0 2px 8px;display:flex;gap:4px;flex-wrap:wrap}
+.pathcard code{flex:1;font-size:var(--fs-label);color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pathcard .btn{padding:0;min-width:var(--h-icon);min-height:var(--h-icon);border-radius:var(--r-xs)}
+.crumb{font-size:var(--fs-meta);color:var(--muted);margin:0 2px 8px;display:flex;gap:4px;flex-wrap:wrap}
 .fileitem{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:var(--radius-s);border-bottom:1px solid rgba(38,48,66,.5)}
 .fileitem:last-child{border-bottom:0}
 .fileitem:active{background:var(--surface2)}
-.ficon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.ficon{width:38px;height:38px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;flex:none}
 .ficon.dir{background:rgba(79,141,247,.14);color:var(--accent)}
 .ficon.file{background:var(--surface2);color:var(--muted)}
 .ficon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .fname{flex:1;min-width:0}
-.fname .n{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fname .m{font-size:11.5px;color:var(--muted);margin-top:1px}
+.fname .n{font-size:var(--fs-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fname .m{font-size:var(--fs-meta);color:var(--muted);margin-top:1px}
 .chev{color:var(--line2);flex:none}
 .empty{padding:56px 0;text-align:center;color:var(--muted)}
 .empty svg{width:44px;height:44px;margin:0 auto 12px;fill:none;stroke:var(--line2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- 上下文篮（悬浮） ---------- */
-#basketBar{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 62px);display:flex;align-items:center;gap:10px;background:var(--basket-bg);border:1px solid rgba(79,141,247,.5);border-radius:14px;padding:10px 14px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-#basketBar .txt{flex:1;font-size:13px;color:var(--fg2)}
+#basketBar{position:absolute;left:var(--s3);right:var(--s3);bottom:calc(var(--safe-bottom) + var(--nav-h) + var(--s2));display:flex;align-items:center;gap:10px;background:var(--basket-bg);border:1px solid rgba(79,141,247,.5);border-radius:var(--r-md);padding:10px 14px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#basketBar .txt{flex:1;font-size:var(--fs-label);color:var(--fg2)}
 #basketBar .txt b{color:var(--accent)}
 
 /* ---------- 骨架屏（加载态，替代裸 spinner） ---------- */
 @keyframes skelPulse{0%,100%{opacity:.45}50%{opacity:.85}}
 .skel{background:linear-gradient(90deg,var(--surface2) 0%,var(--surface3) 50%,var(--surface2) 100%);
-  background-size:200% 100%;border-radius:8px;animation:skelPulse 1.4s ease-in-out infinite}
+  background-size:200% 100%;border-radius:var(--r-xs);animation:skelPulse 1.4s ease-in-out infinite}
 .skel-row{display:flex;align-items:center;gap:12px;padding:12px 10px}
-.skel-ico{width:38px;height:38px;border-radius:10px;flex:none}
+.skel-ico{width:38px;height:38px;border-radius:var(--r-sm);flex:none}
 .skel-lines{flex:1;display:flex;flex-direction:column;gap:7px}
-.skel-line{height:11px;border-radius:5px}
+.skel-line{height:11px;border-radius:var(--r-xs)}
 .skel-line.w60{width:60%}
 .skel-line.w35{width:35%}
 /* 消息气泡骨架 */
 .skel-msg{display:flex;gap:8px;margin:9px 0;align-items:flex-end}
 .skel-msg.right{flex-direction:row-reverse}
-.skel-bubble{height:44px;border-radius:14px}
+.skel-bubble{height:44px;border-radius:var(--r-md)}
 
 /* ---------- 下拉刷新（微信式） ---------- */
 #pullHint{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:7px;
-  height:52px;color:var(--muted);font-size:12.5px;pointer-events:none;opacity:0;transition:opacity .18s;z-index:5}
+  height:52px;color:var(--muted);font-size:var(--fs-label);pointer-events:none;opacity:0;transition:opacity .18s;z-index:5}
 #pullHint.show{opacity:1}
 #pullHint .spin-s{width:14px;height:14px;border:2px solid var(--line2);border-top-color:var(--accent);
   border-radius:50%;animation:sp 1s linear infinite;display:none}
 #pullHint.loading .spin-s{display:block}
 #pullHint.loading .arrow{display:none}
-#pullHint .arrow{font-size:13px;transition:transform .18s;display:inline-block}
+#pullHint .arrow{font-size:var(--fs-label);transition:transform .18s;display:inline-block}
 #pullHint.flip .arrow{transform:rotate(180deg)}
 
 /* ---------- 长按操作菜单 ---------- */
 #ctxMenu{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;background:rgba(0,0,0,.35);
   opacity:0;transition:opacity .16s;pointer-events:none}
 #ctxMenu.show{opacity:1;pointer-events:auto}
-#ctxMenu .sheet{width:100%;background:var(--surface);border-radius:18px 18px 0 0;
-  padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);transform:translateY(100%);transition:transform .2s ease-out;
+#ctxMenu .sheet{width:100%;background:var(--surface);border-radius:var(--r-lg) var(--r-lg) 0 0;
+  padding:var(--s2) var(--s2) calc(var(--safe-bottom) + var(--s2));transform:translateY(100%);transition:transform .2s ease-out;
   box-shadow:0 -8px 30px rgba(0,0,0,.5)}
 #ctxMenu.show .sheet{transform:translateY(0)}
-#ctxMenu button{display:flex;align-items:center;gap:12px;width:100%;padding:15px 18px;font-size:15px;
-  color:var(--fg);border-radius:12px;text-align:left}
+#ctxMenu button{display:flex;align-items:center;gap:12px;width:100%;padding:15px 18px;font-size:var(--fs-body);
+  color:var(--fg);border-radius:var(--r-sm);text-align:left}
 #ctxMenu button:active{background:var(--surface2)}
 #ctxMenu button.danger{color:var(--danger)}
 #ctxMenu .sep{height:1px;background:var(--line);margin:6px 12px}
@@ -187,7 +235,7 @@ nav button{position:relative}
 
 /* ---------- 消息发送状态（微信式：发送中 / 失败重发） ---------- */
 .msg-status{position:absolute;right:-20px;top:50%;transform:translateY(-50%);
-  width:16px;height:16px;border-radius:50%;display:grid;place-content:center;font-size:11px}
+  width:16px;height:16px;border-radius:50%;display:grid;place-content:center;font-size:var(--fs-caption)}
 .msg-status.sending{border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp .8s linear infinite}
 .msg-status.failed{background:var(--danger);color:#fff;cursor:pointer;font-weight:700}
 .msg-row.mine .msg{position:relative}
@@ -197,7 +245,7 @@ nav button{position:relative}
 .msg-row.enter{animation:msgIn .18s ease-out}
 
 /* 鲸鱼思考态：一个小气泡 + 三点跳动，等回复到达后自动消失 */
-.msg.thinking{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 15px;color:var(--muted);font-size:12.5px;font-family:inherit}
+.msg.thinking{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 15px;color:var(--muted);font-size:var(--fs-label);font-family:inherit}
 .msg.thinking .bubbles{display:flex;gap:4px;align-items:flex-end;height:14px}
 .msg.thinking .bubbles i{display:block;width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.5;
   animation:bubbleUp 1.25s ease-in-out infinite}
@@ -216,19 +264,19 @@ nav button{position:relative}
  * 只有「当前步骤」高亮，历史步骤降为次级对比（七宗罪 #2）。
  * 每个状态都配图标 + 文字，不只靠颜色（七宗罪 #3）。 */
 .steps{display:flex;flex-direction:column;gap:0;padding:2px 0 2px 2px;position:relative}
-.step{display:flex;align-items:flex-start;gap:9px;position:relative;padding:5px 0 5px 0;font-size:12px;line-height:1.5}
+.step{display:flex;align-items:flex-start;gap:9px;position:relative;padding:5px 0 5px 0;font-size:var(--fs-meta);line-height:1.5}
 /* 时间线竖线 */
 .step::before{content:'';position:absolute;left:9px;top:0;bottom:0;width:1.5px;background:var(--line);z-index:0}
 .step:first-child::before{top:13px}
 .step:last-child::before{bottom:calc(100% - 13px)}
 .step-ico{width:19px;height:19px;border-radius:50%;flex:none;display:grid;place-content:center;
   background:var(--surface2);border:1.5px solid var(--line2);z-index:1;position:relative;
-  font-size:10px;font-weight:700;color:var(--muted);transition:border-color .2s,background .2s}
+  font-size:var(--fs-caption);font-weight:700;color:var(--muted);transition:border-color .2s,background .2s}
 .step-body{flex:1;min-width:0;padding-top:1px}
-.step-label{color:var(--fg2);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.step-detail{color:var(--muted);font-size:11px;margin-top:1px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+.step-label{color:var(--fg2);font-size:var(--fs-meta);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step-detail{color:var(--muted);font-size:var(--fs-caption);margin-top:1px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.step-time{color:var(--muted);font-size:10px;flex:none;padding-top:2px;font-variant-numeric:tabular-nums}
+.step-time{color:var(--muted);font-size:var(--fs-caption);flex:none;padding-top:2px;font-variant-numeric:tabular-nums}
 /* 进行中：高亮 + 呼吸 */
 .step.running .step-ico{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .step.running .step-ico::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);
@@ -241,15 +289,15 @@ nav button{position:relative}
 /* 失败：可展开看原因 */
 .step.failed .step-ico{border-color:rgba(229,72,77,.6);background:rgba(229,72,77,.12);color:var(--danger)}
 .step.failed .step-label{color:var(--danger)}
-.step-error{display:none;margin-top:4px;padding:6px 8px;border-radius:8px;background:rgba(229,72,77,.10);
-  color:var(--danger);font-size:11px;font-family:ui-monospace,monospace;word-break:break-word;white-space:pre-wrap}
+.step-error{display:none;margin-top:4px;padding:6px 8px;border-radius:var(--r-xs);background:rgba(229,72,77,.10);
+  color:var(--danger);font-size:var(--fs-caption);font-family:ui-monospace,monospace;word-break:break-word;white-space:pre-wrap}
 .step.failed.open .step-error{display:block}
 .step.failed .step-body{cursor:pointer}
 .step.failed .step-detail::after{content:' · 点击查看原因';color:var(--muted)}
 /* 折叠/展开整段执行过程 */
-.steps-hd{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);cursor:pointer;
+.steps-hd{display:flex;align-items:center;gap:6px;font-size:var(--fs-meta);color:var(--muted);cursor:pointer;
   padding:3px 0;user-select:none}
-.steps-hd .chev{transition:transform .18s;display:inline-block;font-size:9px}
+.steps-hd .chev{transition:transform .18s;display:inline-block;font-size:var(--fs-caption)}
 .steps.collapsed .steps-list{display:none}
 .steps.collapsed .steps-hd .chev{transform:rotate(-90deg)}
 .steps-hd .count{color:var(--fg2)}
@@ -261,35 +309,38 @@ nav button{position:relative}
 /* ---------- 任务 Tab：微信/QQ 式聊天布局 ---------- */
 /* 回到底部按钮 */
 .scroll-bottom{position:absolute;left:50%;transform:translateX(-50%) translateY(12px);bottom:14px;z-index:20;
-  background:var(--surface2);border:1px solid var(--line2);color:var(--fg2);border-radius:999px;
-  padding:7px 15px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.35);
+  background:var(--surface2);border:1px solid var(--line2);color:var(--fg2);border-radius:var(--r-pill);
+  padding:7px 15px;font-size:var(--fs-label);box-shadow:0 4px 14px rgba(0,0,0,.35);
   opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
 .scroll-bottom.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
 /* 时间分组标签 */
-.time-divider{align-self:center;margin:10px 0 4px;padding:2px 10px;font-size:11px;color:var(--muted);
-  background:var(--surface2);border-radius:999px;user-select:none}
+.time-divider{align-self:center;margin:10px 0 4px;padding:2px 10px;font-size:var(--fs-caption);color:var(--muted);
+  background:var(--surface2);border-radius:var(--r-pill);user-select:none}
 /* 搜索命中高亮 */
-.msg mark{background:rgba(245,177,76,.35);color:inherit;border-radius:3px;padding:0 1px}
+.msg mark{background:rgba(245,177,76,.35);color:inherit;border-radius:2px;padding:0 1px}
 /* 顶栏搜索入口与搜索条 */
-.hdr-btn{width:30px;height:30px;border-radius:9px;display:grid;place-content:center;color:var(--muted);margin-left:6px}
+.hdr-btn{width:36px;height:36px;border-radius:var(--r-sm);display:grid;place-content:center;color:var(--muted);margin-left:6px}
 .hdr-btn:active{background:var(--surface2);color:var(--accent)}
 .chat-search{display:flex;gap:6px;align-items:center;padding:6px 16px 8px;flex:none}
-.chat-search input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line2);border-radius:10px;
-  padding:9px 12px;font-size:14px;outline:none;color:var(--fg)}
+.chat-search input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-sm);
+  padding:9px 12px;font-size:var(--fs-body);outline:none;color:var(--fg)}
 .chat-search input:focus{border-color:var(--accent)}
 .chat-search .btn{padding:8px 11px;min-height:36px}
-/* main 平时整体滚动；任务页改为 flex 列，聊天区自己滚、输入栏钉在底部 */
-main.chat-mode{overflow:hidden;display:flex;flex-direction:column;padding-bottom:calc(env(safe-area-inset-bottom) + 68px)}
+/* main 平时整体滚动；任务页改为 flex 列，输入栏钉在底部。
+ * 底部预留 = 手势条 + 实测导航高度（--nav-h 由 syncBottomInset() 写回）：
+ * 只留 var(--nav-h) 时，导航下内边距里那截安全区（iPhone 34px）会正好盖住输入栏；
+ * 二者都保留，隐藏导航时 --nav-h 归零，预留自动退化成只剩安全区。 */
+main.chat-mode{overflow:hidden;display:flex;flex-direction:column;padding-bottom:calc(var(--safe-bottom) + var(--nav-h))}
 #tab-task{flex:1;min-height:0;display:flex;flex-direction:column}
 #tab-task.hidden{display:none!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px;flex:none}
-.chip{display:inline-flex;align-items:center;gap:5px;background:var(--accent-soft);border:1px solid rgba(79,141,247,.4);color:var(--fg2);border-radius:999px;padding:4px 9px;font-size:11.5px;max-width:100%}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--accent-soft);border:1px solid rgba(79,141,247,.4);color:var(--fg2);border-radius:var(--r-pill);padding:4px 9px;font-size:var(--fs-meta);max-width:100%}
 .chip .x{color:var(--muted);font-weight:700}
 .chat{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:2px 0 10px}
 /* 消息行：头像 + 气泡，用户右、Agent 左 */
-.msg-row{display:flex;align-items:flex-end;gap:8px;margin:9px 0}
+.msg-row{display:flex;align-items:flex-end;gap:var(--s2);margin:var(--s2) 0}
 .msg-row.mine{flex-direction:row-reverse}
-.avatar{width:32px;height:32px;border-radius:11px;flex:none;display:grid;place-content:center;font-size:10.5px;font-weight:800;color:#fff;letter-spacing:.3px;user-select:none;overflow:hidden}
+.avatar{width:32px;height:32px;border-radius:var(--r-sm);flex:none;display:grid;place-content:center;font-size:var(--fs-caption);font-weight:800;color:#fff;letter-spacing:.3px;user-select:none;overflow:hidden}
 /* Agent 头像 = 小鲸鱼本体：柔和圆形底 + SVG 鲸鱼，带一点点漂浮感 */
 .avatar.ai{background:radial-gradient(circle at 32% 26%,rgba(127,180,255,.26),rgba(79,141,247,.10) 68%,transparent);
   border:1px solid rgba(79,141,247,.26);padding:1px}
@@ -300,20 +351,22 @@ main.chat-mode{overflow:hidden;display:flex;flex-direction:column;padding-bottom
 @keyframes whaleFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.03)}}
 .avatar.ai svg.whale{animation:whaleFloat 3.4s ease-in-out infinite;transform-origin:50% 60%}
 @media (prefers-reduced-motion:reduce){.avatar.ai svg.whale{animation:none}}
-.msg{position:relative;max-width:calc(100% - 44px);border-radius:18px;padding:10px 14px;font-size:13.5px;line-height:1.6;word-break:break-word;align-self:auto}
-.msg.user{background:linear-gradient(135deg,var(--accent),var(--accent-mid) 65%,var(--accent-deep));color:#fff;border-bottom-right-radius:6px;
+/* 可读行宽上限：百分比在横屏/平板下会算出 640~800px 的长行，中文一眼扫不完。
+ * 640px ≈ 42 个 15px 汉字，是长文阅读的上限；宽屏时由 .chat 的 padding 居中这一列。 */
+.msg{position:relative;max-width:min(78%,640px);border-radius:var(--r-md);padding:var(--s3) var(--s3);font-size:var(--fs-body);line-height:1.55;word-break:break-word;align-self:auto}
+.msg.user{background:linear-gradient(135deg,var(--accent),var(--accent-mid) 65%,var(--accent-deep));color:#fff;border-bottom-right-radius:var(--r-xs);
   box-shadow:0 2px 10px rgba(78,154,247,.22)}
-.msg.agent,.msg.ok,.msg.err,.msg.warn,.msg.filemsg{background:var(--surface);border:1px solid var(--line);color:var(--fg2);border-bottom-left-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
+.msg.agent,.msg.ok,.msg.err,.msg.warn,.msg.filemsg{background:var(--surface);border:0;color:var(--fg);border-bottom-left-radius:var(--r-xs);font-family:inherit;font-size:var(--fs-body);line-height:1.55;
   box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .msg.ok{border-color:rgba(61,214,140,.4);color:var(--ok)}
 .msg.err{border-color:rgba(229,72,77,.45);color:#FF8A8E}
 .msg.warn{border-color:rgba(245,177,76,.4);color:var(--warn)}
-.msg .ts{font-size:10px;color:var(--muted);margin-top:3px;font-family:inherit}
+.msg .ts{font-size:var(--fs-caption);color:var(--muted);margin-top:3px;font-family:inherit}
 .msg.user .ts{color:rgba(255,255,255,.72)}
 /* 注：这里曾有一条 `.msg-row.mine .msg.user{background:...}` 的旧规则，
    会覆盖上面 `--accent` 渐变。已删除，用户气泡统一走 token。 */
-.msg-row.theirs .msg{max-width:calc(100% - 42px)}
-.msg-row.mine .msg{max-width:calc(100% - 42px)}
+.msg-row.theirs .msg{max-width:min(calc(100% - 40px),640px);border-bottom-left-radius:var(--r-xs)}
+.msg-row.mine .msg{max-width:min(calc(100% - 40px),640px);border-bottom-right-radius:var(--r-xs)}
 /* 每条 Agent 消息旁的朗读按钮 */
 .speak-btn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--surface2);border:1px solid var(--line2);color:var(--muted);display:grid;place-content:center;align-self:center;transition:.15s}
 .speak-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -321,34 +374,35 @@ main.chat-mode{overflow:hidden;display:flex;flex-direction:column;padding-bottom
 .speak-btn.playing{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
 /* 审批卡片：贴在输入栏上方 */
 #approval{flex:none;margin:6px 0;padding:12px;background:rgba(245,177,76,.08);border:1px solid rgba(245,177,76,.45);border-radius:var(--radius)}
-#approval .t{font-size:13.5px;font-weight:600;color:var(--warn);margin-bottom:9px;display:flex;gap:8px;align-items:center}
+#approval .t{font-size:var(--fs-label);font-weight:600;color:var(--warn);margin-bottom:9px;display:flex;gap:8px;align-items:center}
 #approval .btns{display:flex;gap:8px}
 #approval .btn{flex:1;min-height:42px}
 /* 底部输入栏 */
-.task-compose{flex:none;display:flex;align-items:flex-end;gap:7px;margin-top:10px;padding:9px 9px 9px 14px;background:var(--surface);border:1px solid var(--line2);border-radius:22px;position:relative;transition:border-color .18s,box-shadow .18s}
+.task-compose{flex:none;display:flex;align-items:flex-end;gap:var(--s2);margin-top:1vh;padding:var(--s1) var(--s1) var(--s1) var(--s4);background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-pill);position:relative;transition:border-color .18s,box-shadow .18s}
 .task-compose:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.task-compose textarea{flex:1;min-width:0;min-height:38px;max-height:120px;background:none;border:0;outline:none;resize:none;font-size:15px;line-height:1.4;color:var(--fg);padding:8px 0;align-self:center}
+.task-compose textarea{flex:1;min-width:0;min-height:38px;max-height:120px;background:none;border:0;outline:none;resize:none;font-size:var(--fs-body);line-height:1.4;color:var(--fg);padding:8px 0;align-self:center}
 .task-compose textarea::placeholder{color:var(--muted)}
-.compose-icon{flex:none;width:38px;height:38px;border-radius:11px;background:var(--surface2);border:1px solid var(--line2);color:var(--fg2);display:grid;place-content:center;font-size:19px;line-height:1}
+.compose-icon{flex:none;width:38px;height:38px;border-radius:var(--r-sm);background:var(--surface2);border:1px solid var(--line2);color:var(--fg2);display:grid;place-content:center;font-size:var(--fs-h1);line-height:1;padding:0}
 .compose-icon:active{background:var(--accent-soft);color:var(--accent)}
 .compose-icon.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
-#sendTask{flex:none;min-height:38px;padding:0 16px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#3F7FE0);border:0;color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(78,154,247,.28);transition:opacity .15s,transform .1s}
+#sendTask{flex:none;width:38px;height:38px;min-width:38px;padding:0;border-radius:var(--r-pill);background:var(--accent);border:0;color:#fff;font-size:var(--fs-label);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:opacity .15s,transform .1s}
+#sendTask svg.ic{width:15px;height:15px}
 #sendTask:active{transform:scale(.97)}
 #sendTask:disabled{opacity:.45;cursor:default}
 /* 表情面板 */
-.emoji-panel{position:absolute;left:0;right:0;bottom:calc(100% + 8px);background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:10px;box-shadow:0 -8px 30px rgba(0,0,0,.5);z-index:25;max-height:260px;overflow-y:auto}
+.emoji-panel{position:absolute;left:0;right:0;bottom:calc(100% + var(--s2));background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-md);padding:var(--s3);box-shadow:0 -8px 30px rgba(0,0,0,.5);z-index:25;max-height:260px;overflow-y:auto}
 .emoji-panel .hd{display:flex;gap:6px;margin-bottom:8px}
-.emoji-panel .hd button{flex:1;padding:6px;border-radius:8px;font-size:12px;color:var(--muted);background:var(--surface2)}
+.emoji-panel .hd button{flex:1;padding:6px;border-radius:var(--r-xs);font-size:var(--fs-meta);color:var(--muted);background:var(--surface2)}
 .emoji-panel .hd button[aria-pressed=true]{color:var(--fg);background:var(--surface3);font-weight:700}
 .emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
-.emoji-grid button{font-size:22px;line-height:1;padding:6px 0;border-radius:8px}
+.emoji-grid button{font-size:var(--fs-h1);line-height:1;padding:6px 0;border-radius:var(--r-xs)}
 .emoji-grid button:active{background:var(--surface3)}
 /* 富文本（Markdown / JSON）渲染 */
-.msg.rich{font-family:inherit;font-size:13.5px;line-height:1.62;color:var(--fg2);max-width:94%}
+.msg.rich{font-family:inherit;font-size:var(--fs-label);line-height:1.62;color:var(--fg2);max-width:94%}
 .msg.rich .md>*:first-child{margin-top:0}
 .msg.rich .md>*:last-child{margin-bottom:0}
 .msg.rich .md h1,.msg.rich .md h2,.msg.rich .md h3,.msg.rich .md h4{color:var(--fg);font-weight:700;line-height:1.35;margin:14px 0 7px;font-family:inherit}
-.msg.rich .md h1{font-size:19px}.msg.rich .md h2{font-size:16.5px}.msg.rich .md h3{font-size:15px}.msg.rich .md h4{font-size:14px}
+.msg.rich .md h1{font-size:var(--fs-h1)}.msg.rich .md h2{font-size:var(--fs-title)}.msg.rich .md h3{font-size:var(--fs-body)}.msg.rich .md h4{font-size:var(--fs-body)}
 .msg.rich .md p{margin:7px 0}
 .msg.rich .md ul,.msg.rich .md ol{margin:7px 0;padding-left:22px}
 .msg.rich .md li{margin:3px 0}
@@ -357,29 +411,29 @@ main.chat-mode{overflow:hidden;display:flex;flex-direction:column;padding-bottom
 .msg.rich .md a{color:var(--link);text-decoration:underline}
 .msg.rich .md blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;color:var(--fg2)}
 .msg.rich .md hr{border:0;border-top:1px solid var(--line2);margin:12px 0}
-.msg.rich .md code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:rgba(255,255,255,.07);border-radius:5px;padding:1px 5px;color:var(--code-inline)}
-.msg.rich .md pre{position:relative;margin:9px 0;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:30px 12px 12px;overflow:auto;-webkit-overflow-scrolling:touch}
-.msg.rich .md pre .codelang{position:absolute;top:6px;left:12px;font-size:10px;color:var(--muted);letter-spacing:.3px}
-.msg.rich .md pre .copycode{position:absolute;top:4px;right:6px;font-size:11px;color:var(--muted);padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.05)}
-.msg.rich .md pre code{display:block;background:none;padding:0;color:var(--code-fg);font-size:12px;line-height:1.6;white-space:pre;overflow-wrap:normal}
+.msg.rich .md code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:rgba(255,255,255,.07);border-radius:var(--r-xs);padding:1px 5px;color:var(--code-inline)}
+.msg.rich .md pre{position:relative;margin:9px 0;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:30px 12px 12px;overflow:auto;-webkit-overflow-scrolling:touch}
+.msg.rich .md pre .codelang{position:absolute;top:6px;left:12px;font-size:var(--fs-caption);color:var(--muted);letter-spacing:.3px}
+.msg.rich .md pre .copycode{position:absolute;top:4px;right:6px;font-size:var(--fs-caption);color:var(--muted);padding:3px 8px;border-radius:var(--r-xs);background:rgba(255,255,255,.05)}
+.msg.rich .md pre code{display:block;background:none;padding:0;color:var(--code-fg);font-size:var(--fs-meta);line-height:1.6;white-space:pre;overflow-wrap:normal}
 .md .tk-k{color:#7EE2C0}.md .tk-s{color:#E9C07A}.md .tk-n{color:#F09A9A}.md .tk-b{color:#C79BFF}.md .tk-c{color:#6B7C96;font-style:italic}.md .tk-p{color:#8AA0C0}
-.msg.rich .md table{border-collapse:collapse;width:100%;margin:9px 0;font-size:12.5px;display:block;overflow:auto}
+.msg.rich .md table{border-collapse:collapse;width:100%;margin:9px 0;font-size:var(--fs-label);display:block;overflow:auto}
 .msg.rich .md th,.msg.rich .md td{border:1px solid var(--line2);padding:6px 9px;text-align:left;white-space:nowrap}
 .msg.rich .md th{background:var(--surface2);color:var(--fg);font-weight:650}
-.msg.rich .md img{max-width:100%;border-radius:8px}
+.msg.rich .md img{max-width:100%;border-radius:var(--r-xs)}
 /* 交付文件卡片 */
-.msg.filemsg{align-self:flex-start;max-width:94%;background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:11px 13px}
+.msg.filemsg{align-self:flex-start;max-width:94%;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-md);padding:11px 13px}
 .filecard-hd{display:flex;align-items:center;gap:9px}
-.filecard-ico{width:34px;height:34px;border-radius:9px;display:grid;place-content:center;font-size:10px;font-weight:800;background:var(--accent-soft);color:var(--link);flex:none}
+.filecard-ico{width:34px;height:34px;border-radius:var(--r-sm);display:grid;place-content:center;font-size:var(--fs-caption);font-weight:800;background:var(--accent-soft);color:var(--link);flex:none}
 .filecard-ico.md{background:rgba(199,155,255,.14);color:#C79BFF}
 .filecard-ico.json{background:rgba(126,226,192,.14);color:#7EE2C0}
 .filecard-meta{min-width:0;flex:1}
-.filecard-meta .n{font-size:13.5px;color:var(--fg);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.filecard-meta .s{font-size:11px;color:var(--muted);margin-top:1px}
+.filecard-meta .n{font-size:var(--fs-label);color:var(--fg);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filecard-meta .s{font-size:var(--fs-caption);color:var(--muted);margin-top:1px}
 .filecard-acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.filecard-acts .btn{padding:6px 11px;font-size:12px;min-height:36px}
+.filecard-acts .btn{padding:6px 11px;font-size:var(--fs-meta);min-height:36px}
 .filecard-body{margin-top:9px;border-top:1px solid var(--line);padding-top:9px}
-.filecard-body .md{font-size:12.5px}
+.filecard-body .md{font-size:var(--fs-label)}
 .msg.streaming::after{content:'▍';color:var(--accent);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 /* Agent 回复气泡：正文直接显示，右下角给「朗读 / 复制」小按钮。
@@ -387,9 +441,9 @@ main.chat-mode{overflow:hidden;display:flex;flex-direction:column;padding-bottom
 .msg.reply{background:var(--surface);border:1px solid var(--line);color:var(--fg2);
   padding:11px 13px;font-family:inherit;max-width:94%}
 .msg.reply.playing{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
-.msg.reply .reply-body{font-size:13.5px;line-height:1.62}
+.msg.reply .reply-body{font-size:var(--fs-label);line-height:1.62}
 .msg.reply .reply-tools{display:flex;gap:2px;justify-content:flex-end;margin-top:6px;margin-bottom:-4px}
-.msg.reply .speak-btn{width:30px;height:30px;border-radius:9px;display:grid;place-content:center;
+.msg.reply .speak-btn{width:30px;height:30px;border-radius:var(--r-sm);display:grid;place-content:center;
   color:var(--muted);transition:color .15s,background .15s}
 .msg.reply .speak-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;
   stroke-linecap:round;stroke-linejoin:round}
@@ -399,9 +453,9 @@ main.chat-mode{overflow:hidden;display:flex;flex-direction:column;padding-bottom
 .msg.reply .speak-btn.loading{color:var(--accent);animation:speakPulse 1s ease-in-out infinite}
 @keyframes speakPulse{0%,100%{opacity:.4}50%{opacity:1}}
 .msg.reply .verr-slot:empty{display:none}
-.msg.reply .verr{color:var(--danger);font-size:11px;margin-top:4px}
-.msg.reply .voice-hint{color:var(--muted);font-size:11px;margin-top:4px}
-.msg.reply .voice-dur{font-size:11px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.msg.reply .verr{color:var(--danger);font-size:var(--fs-caption);margin-top:4px}
+.msg.reply .voice-hint{color:var(--muted);font-size:var(--fs-caption);margin-top:4px}
+.msg.reply .voice-dur{font-size:var(--fs-caption);color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.msg.reply .speak-btn.loading{animation:none;opacity:1}}
 
 /* ---------- 屏幕 Tab ---------- */
@@ -409,107 +463,213 @@ main.chat-mode{overflow:hidden;display:flex;flex-direction:column;padding-bottom
 .screenbar,.screen-info,.control-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .screenbar{margin:2px 0 12px;flex-wrap:wrap}
 .screen-actions{display:flex;gap:4px;align-items:center}
-#videoProfile{color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:0 6px;min-height:44px;font-size:12px;max-width:115px}
+#videoProfile{color:var(--fg);background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-sm);padding:0 var(--s3);min-height:var(--h-ctl);font-size:var(--fs-label);max-width:132px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 #screenPrivacy{padding:0 8px}
 .screen-readouts{display:grid;gap:2px;min-width:0}
 #screenAudioStatus:empty{display:none}
-#privacyStatus{margin:0 0 8px;padding:8px 10px;color:var(--fg2);font-size:12px;background:var(--surface);border-radius:8px}
-.seg{display:flex;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
-.seg button{min-height:44px;padding:0 12px;border-radius:8px;font-size:13px;color:var(--fg2);white-space:nowrap}
+#privacyStatus{margin:0 0 var(--s2);padding:var(--s2) var(--s3);color:var(--fg2);font-size:var(--fs-meta);background:var(--surface);border-radius:var(--r-xs)}
+.seg{display:flex;gap:var(--s1);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:3px;flex:none}
+.seg button{min-height:38px;padding:0 var(--s3);border-radius:var(--r-xs);font-size:var(--fs-label);font-weight:500;color:var(--muted);white-space:nowrap;transition:background .15s,color .15s}
 .seg button[aria-pressed=true]{background:var(--surface3);color:var(--fg);font-weight:650}
-.screen-retry{min-height:44px;color:var(--fg2);font-size:13px;padding:0 6px;white-space:nowrap}
+.screen-retry{min-height:44px;color:var(--fg2);font-size:var(--fs-label);padding:0 6px;white-space:nowrap}
 .screen-layout{display:grid;gap:12px}
 #videoWrap{position:relative;aspect-ratio:16/9;background:var(--screen-bg);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 #previewArea{position:absolute;inset:1px;overflow:hidden}
 #previewArea.interactive{touch-action:none}
 #previewArea video,#previewArea canvas,#previewArea img{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
-#screenPlaceholder{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;padding:14px;pointer-events:none;color:var(--fg2);background:var(--panel);font-size:13px}
+#screenPlaceholder{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;padding:14px;pointer-events:none;color:var(--fg2);background:var(--panel);font-size:var(--fs-label)}
 #screenPlaceholder svg{margin:auto;color:#91AFE0}
 #cursor{position:absolute;width:0;height:0;z-index:2;pointer-events:none}
 #cursor svg{width:22px;height:22px;transform:translate(-3px,-2px);filter:drop-shadow(0 1px 2px #000)}
-.screen-info{min-height:36px;color:var(--fg2);font-size:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.screen-info{min-height:36px;color:var(--fg2);font-size:var(--fs-meta);flex-wrap:wrap;font-variant-numeric:tabular-nums}
 #inputState[data-status=ok]{color:var(--ok)}
 #inputState[data-status=warn],#screenFeedback[data-error=true]{color:var(--warn)}
 .control-shell{display:grid;align-content:start;gap:8px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
-.control-heading strong{font-size:13px}
-.control-heading .btn{min-height:44px;padding:0 10px;font-size:13px}
+.control-heading strong{font-size:var(--fs-label)}
+.control-heading .btn{min-height:44px;padding:0 10px;font-size:var(--fs-label)}
 #pad{min-height:clamp(132px,24vh,228px);display:grid;place-content:center;gap:4px;text-align:center;padding:10px;
   color:var(--fg2);background:radial-gradient(circle,#344258 0.8px,transparent 1px) 50% 50%/15px 15px,#151E2C;
-  border:1px solid #364861;border-radius:12px;touch-action:none;user-select:none;font-size:13px}
-#pad strong{font-size:15px;color:var(--fg)}
+  border:1px solid #364861;border-radius:var(--r-sm);touch-action:none;user-select:none;font-size:var(--fs-label)}
+#pad strong{font-size:var(--fs-body);color:var(--fg)}
 #pad.active,#pad[data-drag=true]{border-color:var(--accent);background-color:#182947}
 #pad[aria-disabled=true]{opacity:.65}
-#pointerHint{margin:0;font-size:12px;color:var(--fg2)}
-.pointer-buttons,.keyRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.pointer-buttons .btn,.keyRow .btn,.shortcut-grid .btn{min-height:44px;padding:4px;font-size:13px}
+#pointerHint{margin:0;font-size:var(--fs-meta);color:var(--fg2)}
+.pointer-buttons{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:var(--s2)}
+.keyRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
+.pointer-buttons .btn[data-mouse=left]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.pointer-buttons .btn[data-mouse=left]:active{background:var(--accent-mid)}
+.pointer-buttons .btn,.keyRow .btn,.shortcut-grid .btn{min-height:44px;padding:4px;font-size:var(--fs-label)}
 #tab-screen .btn[aria-pressed=true]{background:#244374;border-color:#639CFB;color:#fff}
 #tab-screen button:disabled{opacity:.45;cursor:default}
 #tab-screen button:focus-visible,#tab-screen textarea:focus-visible{outline:2px solid #8CB6FF;outline-offset:2px}
 #keysWrap{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
 .shortcut-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #typeForm{display:grid;gap:6px;margin-top:4px}
-#typeForm label{font-size:12px;color:var(--fg2)}
-#remoteText{width:100%;resize:vertical;min-height:68px;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:8px;font-size:16px}
+#typeForm label{font-size:var(--fs-meta);color:var(--fg2)}
+#remoteText{width:100%;resize:vertical;min-height:72px;background:var(--panel2);border:1px solid var(--line2);border-radius:var(--r-sm);padding:var(--s3);font-size:var(--fs-body);line-height:1.5}
 #typeForm button{min-height:44px;justify-self:end}
-#screenFeedback{min-height:18px;margin:0;color:var(--fg2);font-size:12px;overflow-wrap:anywhere}
+#screenFeedback{min-height:18px;margin:0;color:var(--fg2);font-size:var(--fs-meta);overflow-wrap:anywhere}
 /* ---------- 放大镜 ----------
  * 手机屏幕小，在网页上把鼠标挪到某个小按钮上很难。
  * 放大镜显示鼠标周围的真·高清细节（服务端局部原图裁剪，不是把低清画面拉大）。 */
-.zoom-hint{margin:0 0 8px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.zoom-hint{margin:0 0 8px;font-size:var(--fs-meta);color:var(--muted);line-height:1.5}
 #loupe{position:absolute;right:8px;bottom:8px;width:156px;height:156px;z-index:6;
-  border-radius:14px;overflow:hidden;border:2px solid rgba(78,154,247,.85);
+  border-radius:var(--radius-s);overflow:hidden;border:2px solid rgba(78,154,247,.85);
   box-shadow:0 6px 22px rgba(0,0,0,.55);background:#0A1220;pointer-events:none}
 #loupe canvas{width:100%;height:100%;display:block;image-rendering:auto}
 /* 中心十字：标出鼠标真正所在的位置 */
 #loupe .loupe-cross{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;
   border:1.5px solid rgba(229,72,77,.95);border-radius:50%;
   box-shadow:0 0 0 1.5px rgba(255,255,255,.55) inset,0 0 6px rgba(229,72,77,.6)}
-#loupe .loupe-label{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;font-size:9.5px;
+#loupe .loupe-label{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;font-size:var(--fs-caption);
   color:#fff;background:rgba(0,0,0,.55);text-align:center;letter-spacing:.2px}
 @media (max-width:360px){#loupe{width:128px;height:128px}}
-@media (orientation:landscape) and (min-width:620px){
+@media (orientation:landscape) and (min-width:620px) and (min-height:521px){
   .screen-layout{grid-template-columns:minmax(0,1.8fr) minmax(245px,1fr);align-items:start}
   #pad{min-height:100px}
+  /* 手机横屏只有 ~400px 高：把顶栏、头像、气泡内边距全部压扁，
+   * 否则聊天区只剩 198px，输入栏会被内容顶出视口（实测重叠 290px）。
+   * 平板横屏高度足够，这条只针对矮横屏。 */
+  @media (max-height:520px){
+    header{min-height:40px;padding-top:calc(var(--safe-top) + var(--s1));padding-bottom:var(--s1)}
+    #status{height:24px;padding:0 var(--s2)}
+    .msg-row{margin:var(--s1) 0}
+    .avatar{width:26px;height:26px;border-radius:var(--r-xs)}
+    .msg{padding:var(--s2) var(--s3);line-height:1.45}
+    .chat{padding-top:0;padding-bottom:var(--s1)}
+    .task-compose{margin-top:var(--s1)}
+    .chips{display:none}
+    .task-suggestions{display:none}
+  }
 }
 
 /* ---------- 我的 ---------- */
-.infoRow{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.infoRow{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding:var(--s3) 0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:var(--fs-body);min-height:var(--h-ctl)}
 .infoRow:last-child{border-bottom:0}
 .infoRow .k{color:var(--muted);flex:none}
-.infoRow .v{color:var(--fg2);text-align:right;word-break:break-all;font-family:ui-monospace,monospace;font-size:12.5px}
+.infoRow .v{color:var(--fg2);text-align:right;word-break:break-all;font-family:inherit;font-size:var(--fs-label);font-variant-numeric:tabular-nums}
 
 /* ---------- 预览 sheet ---------- */
 #sheetMask{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:40}
-#sheet{position:absolute;inset:auto 0 0 0;max-height:72dvh;overflow:auto;background:var(--surface);border-top:1px solid var(--line2);border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);z-index:41}
+#sheet{position:absolute;inset:auto 0 0 0;max-height:72dvh;overflow:auto;background:var(--surface);border-top:1px solid var(--line2);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:var(--s4) var(--s4) calc(var(--safe-bottom) + var(--s4));z-index:41}
 #sheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-#sheet .hd b{font-size:16px}
-#sheet pre{white-space:pre-wrap;word-break:break-word;font:12px/1.6 ui-monospace,monospace;color:var(--fg2);background:var(--bg);border-radius:10px;padding:12px;max-height:42dvh;overflow:auto;margin:0}
+#sheet .hd b{font-size:var(--fs-title)}
+#sheet pre{white-space:pre-wrap;word-break:break-word;font:12px/1.6 ui-monospace,monospace;color:var(--fg2);background:var(--bg);border-radius:var(--r-sm);padding:12px;max-height:42dvh;overflow:auto;margin:0}
 .rootlist{display:flex;flex-direction:column;gap:8px}
-.rootbtn{width:100%;text-align:left;font-family:ui-monospace,monospace;font-size:13px;justify-content:flex-start}
+.rootbtn{width:100%;text-align:left;font-family:ui-monospace,monospace;font-size:var(--fs-label);justify-content:flex-start}
 
 /* ---------- 模型卡片 ---------- */
 .model-card{padding:12px 14px}
 .model-current{display:flex;align-items:center;gap:11px}
-.mc-ico{width:36px;height:36px;border-radius:11px;display:grid;place-content:center;font-size:19px;flex:none;
+.mc-ico{width:36px;height:36px;border-radius:var(--r-sm);display:grid;place-content:center;font-size:var(--fs-h1);flex:none;
   background:linear-gradient(135deg,rgba(79,141,247,.28),rgba(98,178,255,.18));border:1px solid rgba(79,141,247,.32)}
 .mc-text{flex:1;min-width:0}
-.mc-name{font-size:14px;font-weight:600;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mc-prov{font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-name{font-size:var(--fs-body);font-weight:600;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-prov{font-size:var(--fs-meta);color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 模型选择弹层 */
 .model-group{margin-bottom:14px}
-.model-group-hd{font-size:12px;font-weight:700;color:var(--muted);margin:0 2px 7px;display:flex;justify-content:space-between}
-.model-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:10px;
+.model-group-hd{font-size:var(--fs-meta);font-weight:700;color:var(--muted);margin:0 2px 7px;display:flex;justify-content:space-between}
+.model-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:var(--r-sm);
   border:1px solid var(--line);background:var(--surface2);margin-bottom:6px;color:var(--fg);font-family:inherit}
 .model-item:active{background:var(--surface3)}
 .model-item[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .model-item .mi-main{flex:1;min-width:0}
-.model-item .mi-id{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.model-item .mi-desc{font-size:11px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.model-item .mi-id{font-size:var(--fs-label);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.model-item .mi-desc{font-size:var(--fs-caption);color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .model-item .mi-check{color:var(--accent);font-weight:700;flex:none;opacity:0}
 .model-item[aria-pressed="true"] .mi-check{opacity:1}
-.model-search{width:100%;background:var(--surface2);border:1px solid var(--line2);border-radius:10px;
-  padding:10px 12px;font-size:14px;outline:none;color:var(--fg);margin-bottom:10px}
+.model-search{width:100%;background:var(--surface2);border:1px solid var(--line2);border-radius:var(--r-sm);
+  padding:10px 12px;font-size:var(--fs-body);outline:none;color:var(--fg);margin-bottom:10px}
 .model-search:focus{border-color:var(--accent)}
+
+/* ========================================================================
+ * 响应式断点表（断点从 360 到 820 每 ~50px 一档，保证任意机型都落在某一档里，
+ * 不再是「写了 768 就以为平板都一样」的拍脑袋适配）
+ *   360  小屏手机主目标（360×640 必须可用）
+ *   366  诺基亚 16 这类 366 宽 / 3.5 倍屏
+ *   393  iPhone 15 等主流宽度
+ *   430  大屏手机
+ *   600  宽屏起点：导航按钮收窄到 120px、气泡列居中（见上文 media 查询）
+ *   620+ 横屏：屏幕 Tab 双列
+ *   768  平板：文件 Tab 双列
+ *   820  大平板：任务 Tab 双列
+ * 所有规则只改布局尺寸，颜色全部走 token，所以深/浅/暖三套主题自动跟随。
+ * ======================================================================== */
+/* 360 档：最小手机。顶栏与消息列把横向留白从 16 收到 12，
+ * 让 328px 的可读区变成 336px；小于 360 的机型再收一档。 */
+@media (max-width:360px){
+  main{padding-left:var(--s3);padding-right:var(--s3)}
+  header{padding-left:var(--s3);padding-right:var(--s3)}
+  .msg-row{gap:var(--s1)}
+}
+@media (max-width:344px){
+  nav button{font-size:0}
+  nav button svg.ic{width:26px;height:26px}
+}
+/* 620+ 横屏：聊天区只剩 ~190px 高，每一条消息行、每一个头像都要省 */
+@media (min-width:600px){
+  /* 聊天列居中：气泡上限 640px，两侧留 16，正文永远落在可读行宽内 */
+  .chat{padding-left:max(var(--s4),calc((100% - 672px) / 2));padding-right:max(var(--s4),calc((100% - 672px) / 2))}
+}
+@media (orientation:landscape) and (max-width:1023px) and (min-height:300px) and (max-height:520px){
+  /* 横屏且矮（手机横屏 / 横屏开键盘）：顶栏压扁，气泡收紧 */
+  header{min-height:40px;padding-top:calc(var(--safe-top) + var(--s1));padding-bottom:var(--s1)}
+  #status{height:24px;padding:0 var(--s2)}
+  .msg-row{margin:var(--s1) 0}
+  .avatar{width:26px;height:26px;border-radius:var(--r-xs)}
+  .msg{padding:var(--s2) var(--s3);line-height:1.45}
+  .chat{padding-top:0;padding-bottom:var(--s1)}
+  .task-compose{margin-top:var(--s1)}
+  .chips{display:none}
+  /* 手机横屏只有 ~400px 高，导航跟着压扁（52px 按钮 + 2px 文字在横屏太占地方） */
+  nav{padding-top:var(--s2);padding-bottom:var(--safe-bottom)}
+  nav button{min-height:44px;gap:0}
+  nav button svg.ic{width:22px;height:22px}
+}
+/* 短视口 & 键盘弹起：桌面浏览器没有软键盘，用 height 档位近似
+ * （安卓 WebView 开 adjustResize 后视口就是被键盘吃掉一块的高度，两者等价）。
+ * 目标：把「装饰性」高度让给聊天区，聊天区保底 120px。 */
+@media (max-height:560px){
+  header{min-height:44px}
+  #status{height:26px}
+  .chat{padding-top:0;padding-bottom:var(--s1)}
+  .task-compose{margin-top:var(--s1)}
+  #pullHint{height:40px}
+}
+/* 键盘弹起（竖屏小视口）：按「有键盘」处理，导航让位。
+ * 注意别再给 nav 写 display:none —— 显隐的唯一事实源是 syncBottomInset()：
+ * CSS 的 !important 级联会压过它写的内联样式，这里再藏一次就等于把判据掰弯；
+ * 而实测里真正把 874×402 横屏也一起藏掉的，是「横屏视口恰好也够小」这一类模糊判据。
+ * 这里只负责把纵向的空间省出来（按钮、头像、间距），藏不藏交给 JS 按 chat-mode 决定。 */
+@media (max-height:430px) and (orientation:portrait){
+  /* 360×340（键盘展开）实测：聊天区 94px，缺口 26px。
+   * 这里把 compose 的 4px 内边距 + 发送键 38 缩到 36、头像 32→28、
+   * 顶栏上下各 12→8、消息行间距 8→4，一次性让出 30px 以上。 */
+  main,main.chat-mode{padding-bottom:calc(var(--safe-bottom) + var(--nav-h))}
+  header{padding-top:calc(var(--safe-top) + var(--s2));padding-bottom:var(--s2)}
+  #status{height:24px;padding:0 var(--s2)}
+  .chips{display:none}
+  .msg-row{margin:var(--s1) 0}
+  .avatar{width:28px;height:28px}
+  .task-compose{padding:2px;margin-top:2px}
+  .task-compose textarea{min-height:30px;padding:5px 0;padding-left:var(--s2);max-height:72px}
+  #sendTask,.compose-icon{width:34px;height:34px;min-width:34px}
+  .chat{padding-bottom:0}
+}
+/* 820 档：大平板任务 Tab 双列（聊天 + 状态侧栏）。
+ * 侧栏只在超宽屏出现，竖屏平板仍然单列，避免把聊天压窄。 */
+@media (min-width:820px) and (orientation:landscape){
+  /* align-items 必须是 stretch：start 会让 #tab-task 按内容高度（~560px）撑开，
+   * 输入栏被顶到视口外（874x402 下 compose.bottom=580 > 402，用户看不到输入框）。
+   * 回归锁：test/ui.landscape-compose.test.js */
+  main.chat-mode{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:stretch;column-gap:var(--s4)}
+  main.chat-mode #tab-task{grid-column:1;min-height:0}
+}
+/* 768 档：平板文件 Tab 双列，列表不再被拉成一整行 */
+@media (min-width:768px){
+  #tab-file{max-width:1100px;margin:0 auto}
+  #fileList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s4)}
+}
 </style>
 </head>
 <body>
@@ -591,7 +751,7 @@ main.chat-mode{overflow:hidden;display:flex;flex-direction:column;padding-bottom
             <option value="native">原生分辨率</option>
           </select>
           <button type="button" class="btn screen-retry hidden" id="screenPrivacy" aria-pressed="false" aria-describedby="privacyStatus">隐私黑屏</button>
-          <button type="button" class="btn screen-retry" id="zoomToggle" aria-pressed="false" aria-describedby="zoomHint" title="鼠标放大镜">🔍</button>
+          <button type="button" class="btn screen-retry btn-icon" id="zoomToggle" aria-pressed="false" aria-describedby="zoomHint" title="鼠标放大镜" aria-label="鼠标放大镜"><svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg></button>
           <button type="button" class="screen-retry" id="screenRetry">刷新画面</button>
         </div>
       </div>
@@ -696,6 +856,7 @@ main.chat-mode{overflow:hidden;display:flex;flex-direction:column;padding-bottom
           <button type="button" data-theme="auto" aria-pressed="true">跟随系统</button>
           <button type="button" data-theme="dark" aria-pressed="false">深色</button>
           <button type="button" data-theme="light" aria-pressed="false">浅色</button>
+          <button type="button" data-theme="warm" aria-pressed="false">暖色</button>
         </div>
       </div>
 
@@ -909,13 +1070,17 @@ if ($('#autoSpeak')) {
 const THEME_KEY = 'rpc-theme';
 const mql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
 
+/** 浏览器顶栏配色，跟随主题走（手机上看不出接缝） */
+const THEME_COLOR = { dark: '#0A1220', light: '#F4F7FB', warm: '#FBF6EC' };
+const THEME_NAME = { auto: '跟随系统', dark: '深色', light: '浅色', warm: '暖色' };
+
 /** 把 data-theme 落到 <html> 上。auto 时跟随系统。 */
 function applyTheme(pref) {
   const choice = pref || localStorage.getItem(THEME_KEY) || 'auto';
   const resolved = choice === 'auto' ? (mql && mql.matches ? 'light' : 'dark') : choice;
   document.documentElement.setAttribute('data-theme', resolved);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', resolved === 'light' ? '#F4F7FB' : '#0A1220');
+  if (meta) meta.setAttribute('content', THEME_COLOR[resolved] || THEME_COLOR.dark);
   document.querySelectorAll('#themeSeg [data-theme]').forEach(b => {
     b.setAttribute('aria-pressed', String(b.dataset.theme === choice));
   });
@@ -925,7 +1090,7 @@ function applyTheme(pref) {
 function setTheme(pref) {
   localStorage.setItem(THEME_KEY, pref);
   applyTheme(pref);
-  toast(pref === 'auto' ? '跟随系统' : (pref === 'dark' ? '已切换深色' : '已切换浅色'));
+  toast(pref === 'auto' ? '跟随系统' : `已切换${THEME_NAME[pref] || pref}`);
 }
 
 // 首屏就要定主题，避免闪白/闪黑
@@ -938,6 +1103,60 @@ if (mql) {
 document.querySelectorAll('#themeSeg [data-theme]').forEach(b => {
   b.addEventListener('click', () => setTheme(b.dataset.theme));
 });
+
+/* ================= 底部安全区 / 软键盘（响应式的地基） =================
+ * 两个问题都得靠量测解决，纯 CSS 拿不到可靠信号：
+ *  1) 导航的真实高度随设备浮动（刘海机、手势条机、不同 DPR 都不一样）。写死 --nav-h
+ *     在多数机型能对上，但安全区一变（真实 env()、旋转、字体放大）预留就对不上了。
+ *  2) 键盘弹起后视口只剩 ~340px，导航被软键盘盖住却仍占着高度，聊天区被白白压掉 90px。
+ * 做法：nav 的布局盒本身就有真实高度 h（含安全区），把它写回 --nav-h，
+ * main / 弹层 / toast / basketBar 的底部预留就永远对得上，不需要额外的探针元素
+ * （之前在 nav 里塞过一个 <i> 量尺：nav 是 flex 容器，它会被拉伸成 52px 高的一行，反而把导航撑高）。
+ * 再决定藏不藏导航。键盘弹起后竖屏视口只剩 ~340~500px，据此设阈值：
+ *  - 竖屏聊天页且 vh < 480 → 键盘弹起，导航让位；其它 Tab 更保守，vh < 360 才藏。
+ *  - 横屏 / 平板永不隐藏：横屏手机视口 390~430 高，跟「竖屏+键盘」几乎重合，
+ *    「够小就藏」会误伤（实测 874×402 横屏被当成键盘态，导航整条消失）。
+ *    横屏的 chat-room 下限在响应式测试里是 40% vh，不需要靠藏导航来凑。
+ *  - 一旦判定过键盘态，恢复阈值抬到最大记录值 +60 防抖。 */
+const KB_NAV_MAX = 480;      // 竖屏聊天页：vh 小于它按键盘弹起处理
+const KB_GLOBAL_MAX = 360;   // 其它 Tab：更保守
+let kbRestoreAt = 0;
+function syncBottomInset() {
+  const nav = document.querySelector('nav');
+  const main = document.querySelector('main');
+  if (!nav || !main) return 0;
+  const root = document.documentElement.style;
+  const vh = window.innerHeight;
+  const portrait = vh >= window.innerWidth;
+
+  const chatTab = main.classList.contains('chat-mode');
+  // ✅ 键盘弹起看的是「视口可用高度 vh」，不是导航高度 h——两者量纲不同，
+  // 拿 h 去比阈值会恒成立（h 最大也就 ~90px），于是 --nav-h 永远写 0、
+  // 底部预留整体消失，输入栏压进导航 55px。这个坑已经踩过一次。
+  const avail = vh;
+  if (chatTab && portrait && avail < KB_NAV_MAX) kbRestoreAt = Math.max(kbRestoreAt, avail);
+
+  const hideNav = !portrait ? false
+    : chatTab
+      ? (avail < KB_NAV_MAX || (kbRestoreAt > 0 && avail < kbRestoreAt + 60))
+      : avail < KB_GLOBAL_MAX;
+
+  // 导航显隐以这里为唯一事实源：CSS 里 media 查询的 nav{display:none} 只是无 JS 时的兜底，
+  // 内联样式优先级更高，两边判据不同也不会互相打架（否则 --nav-h 和实际显示对不上）。
+  nav.style.display = hideNav ? 'none' : '';
+  // 藏起来时预留归零；露出时写导航实测高度
+  const h = hideNav ? 0 : Math.round(nav.getBoundingClientRect().height);
+  root.setProperty('--nav-h', h + 'px');
+  return h;
+}
+// 首帧、旋转、键盘伸缩、Tab 切换后都要重算（切 Tab 会改变 chat-mode）
+addEventListener('resize', syncBottomInset);
+addEventListener('orientationchange', syncBottomInset);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncBottomInset);
+  window.visualViewport.addEventListener('scroll', syncBottomInset);
+}
+syncBottomInset();
 
 /* ================= 任务历史（本地持久化） ================= */
 const HISTORY_KEY = 'rpc-history';
@@ -1191,6 +1410,8 @@ function paintStatus() {
 function enterApp() {
   $('#pair').classList.add('hidden');
   $('#app').classList.remove('hidden');
+  // 布局此刻才真正生效，先按真实尺寸校准一次导航预留高度
+  syncBottomInset();
   setConnection('reconn', '正在连接…');
   (async () => {
     try { state.config = await api('/api/config'); } catch (_) { state.config = {}; }
@@ -2461,6 +2682,8 @@ function switchTab(tab) {
   $('#basketBar').style.display = tab === 'file' && state.selection.size ? '' : 'none';
   // 任务页独占整屏做 flex 聊天布局；其他 tab 走 main 滚动
   document.querySelector('main').classList.toggle('chat-mode', tab === 'task');
+  // 键盘态下导航藏不藏取决于「当前是不是聊天页」，所以切 Tab 后必须重算
+  syncBottomInset();
   if (tab === 'screen') screen.open();
   else screen.close();
   if (tab === 'me') renderBackground();

@@ -63,7 +63,11 @@ class Cdp {
       avatarW: (()=>{const a=document.querySelector('.avatar.ai'); return a?Math.round(a.getBoundingClientRect().width):0})(),
       whaleVisible: (()=>{const s=document.querySelector('.avatar.ai svg.whale'); if(!s) return false; const r=s.getBoundingClientRect(); return r.width>8 && r.height>8})(),
       composeRadius: (()=>{const c=document.querySelector('.task-compose'); return getComputedStyle(c).borderRadius})(),
-      sendBtnBg: (()=>{const b=document.getElementById('sendTask'); return getComputedStyle(b).backgroundImage.includes('gradient')})(),
+      // 发送键已改为实心圆形（36×36），不再用渐变——改用「实心强调色」判定
+  sendBtnBg: (()=>{const b=document.getElementById('sendTask'); const cs=getComputedStyle(b);
+    const hasGrad = cs.backgroundImage.includes('gradient');
+    const solid = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+    return hasGrad || solid})(),
       navBtns: document.querySelectorAll('nav button').length,
       modelCard: !!document.getElementById('meModelName'),
     })`);

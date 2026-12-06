@@ -38,3 +38,7 @@ desktop.ini
 # 娴嬭瘯涓存椂浜х墿
 test/.tmp/
 *.tmp
+
+# 截图产物（本地验证用，不入库）
+shots/
+
