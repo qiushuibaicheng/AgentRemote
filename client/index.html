@@ -184,8 +184,35 @@ nav button{position:relative}
 .fname .n{font-size:var(--fs-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fname .m{font-size:var(--fs-meta);color:var(--muted);margin-top:1px}
 .chev{color:var(--line2);flex:none}
+/* ---------- 空会话引导 ----------
+ * 只在「一条消息都没有」时出现，一旦有消息就永久收起（本次会话内不再弹）。
+ * 三张卡片都是可直接发送的完整句子，点一下等于替用户把话说全。 */
+.chat-welcome{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:var(--s6) var(--s4) var(--s4)}
+.cw-logo{width:56px;height:56px;border-radius:var(--r-lg);display:grid;place-content:center;margin-bottom:var(--s4);
+  background:linear-gradient(135deg,var(--brand-a),var(--brand-b));box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.cw-logo svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cw-title{font-size:var(--fs-title);font-weight:600;color:var(--fg);margin-bottom:var(--s1)}
+.cw-desc{font-size:var(--fs-meta);color:var(--muted);margin-bottom:var(--s6);line-height:1.6;padding:0 var(--s4)}
+.cw-list{display:flex;flex-direction:column;gap:var(--s2);width:100%;max-width:420px}
+.cw-item{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:48px;padding:var(--s3) var(--s4);
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
+  text-align:left;font-size:var(--fs-label);color:var(--fg2);transition:background .15s,border-color .15s}
+.cw-item:active{background:var(--surface2);border-color:var(--accent)}
+.cw-item .cw-ico{font-size:var(--fs-title);flex:none;line-height:1}
+.cw-item .cw-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-welcome.hidden{display:none!important}
+
+/* ---------- 空状态（通用） ---------- */
 .empty{padding:56px 0;text-align:center;color:var(--muted)}
 .empty svg{width:44px;height:44px;margin:0 auto 12px;fill:none;stroke:var(--line2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* 空状态不能只有一行灰字：商业 App 的空态一定给出「下一步动作」。
+ * 结构固定为 图标 → 标题 → 说明 → 主/次行动 → 小提示，三段式一眼看懂。 */
+.empty .e-title{font-size:var(--fs-body);color:var(--fg2);font-weight:600;margin-bottom:var(--s1)}
+.empty .e-desc{font-size:var(--fs-meta);color:var(--muted);line-height:1.6;margin-bottom:var(--s5);padding:0 var(--s5)}
+.empty .e-actions{display:flex;gap:var(--s2);justify-content:center;flex-wrap:wrap}
+.empty .e-actions .btn{min-height:var(--h-sm);font-size:var(--fs-label);padding:0 var(--s4)}
+.empty .e-tip{margin-top:var(--s5);font-size:var(--fs-caption);color:var(--muted);opacity:.75}
 
 /* ---------- 上下文篮（悬浮） ---------- */
 #basketBar{position:absolute;left:var(--s3);right:var(--s3);bottom:calc(var(--safe-bottom) + var(--nav-h) + var(--s2));display:flex;align-items:center;gap:10px;background:var(--basket-bg);border:1px solid rgba(79,141,247,.5);border-radius:var(--r-md);padding:10px 14px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.5)}
@@ -732,6 +759,24 @@ main.chat-mode{overflow:hidden;display:flex;flex-direction:column;padding-bottom
       <div id="taskChips" class="chips"></div>
       <div style="position:relative;flex:1;min-height:0;display:flex;flex-direction:column">
         <div id="pullHint"><span class="arrow">↓</span><span class="spin-s"></span><span class="pullText">下拉刷新</span></div>
+        <!-- 空会话引导：新用户第一次进来面对空白聊天框会不知道能干什么。
+             商业 IM/AI 应用都会给几句可直接点的示例，点一下就能发出去。 -->
+        <div id="chatWelcome" class="chat-welcome hidden">
+          <div class="cw-logo"><svg viewBox="0 0 24 24"><path d="M3 13c0-3.3 4-6 9-6s9 2.7 9 6-4 6-9 6c-1 0-2-.1-2.9-.3L4 21l1.2-3.4C3.8 16.5 3 14.8 3 13z"/></svg></div>
+          <div class="cw-title">有什么要交给电脑上的 Agent 做的？</div>
+          <div class="cw-desc">它会直接在你的电脑上执行，每一步都会同步到这里</div>
+          <div class="cw-list">
+            <button type="button" class="cw-item" data-say="看看当前目录下有什么，简单说明一下结构">
+              <span class="cw-ico">📁</span><span class="cw-txt">看看当前目录下有什么</span>
+            </button>
+            <button type="button" class="cw-item" data-say="帮我检查一下最近改过的代码有没有明显问题">
+              <span class="cw-ico">🔍</span><span class="cw-txt">检查最近的代码改动</span>
+            </button>
+            <button type="button" class="cw-item" data-say="把今天的工作整理成一份 Markdown 报告">
+              <span class="cw-ico">📝</span><span class="cw-txt">整理一份工作报告</span>
+            </button>
+          </div>
+        </div>
         <div id="chat" class="chat"></div>
         <button id="scrollBottom" class="scroll-bottom" type="button">↓ 回到底部</button>
       </div>
@@ -2166,12 +2211,38 @@ function pushMsg(el, kind) {
   // 用户正在往上看时，新消息不打断阅读，只累加提示数
   const away = box.scrollHeight - box.scrollTop - box.clientHeight;
   $('#chat').appendChild(row);
+  hideChatWelcome();   // 有第一条消息就收起空会话引导
   trimChat();
   if (away > 240) { unreadBelow += 1; scrollChat(false); }
   else scrollChat(true);
   updateScrollButton();
   return row;
 }
+
+/* 空会话引导：只有聊天区一条消息都没有时才显示 */
+function updateChatWelcome() {
+  const w = $('#chatWelcome');
+  const box = $('#chat');
+  if (!w || !box) return;
+  const hasMsg = box.querySelector('.msg-row');
+  w.classList.toggle('hidden', !!hasMsg);
+  if (box) box.classList.toggle('hidden', !hasMsg);
+}
+function hideChatWelcome() {
+  const w = $('#chatWelcome');
+  if (w && !w.classList.contains('hidden')) { w.classList.add('hidden'); $('#chat')?.classList.remove('hidden'); }
+}
+// 点示例卡片 = 直接把这句话发出去（省掉「还要自己想说什么」的一步）
+document.querySelectorAll('#chatWelcome [data-say]').forEach(b => {
+  b.addEventListener('click', () => {
+    const ta = $('#prompt');
+    if (!ta) return;
+    ta.value = b.dataset.say;
+    ta.dispatchEvent(new Event('input'));
+    const send = $('#sendTask');
+    if (send) send.click();
+  });
+});
 
 /* ================= 商业级交互细节 ================= */
 
@@ -2521,11 +2592,44 @@ async function loadFiles(p) {
         '<div class="fname"><div class="n">' + (sel ? '✓ ' : '') + escapeHtml(it.name) + '</div><div class="m">' + meta + '</div></div>' +
         (it.type === 'dir' ? '<svg class="ic chev" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M9 6l6 6-6 6"/></svg>' : '') +
         '</div>';
-    }).join('') || '<div class="empty"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 15h6"/></svg>空目录</div>';
+    }).join('') || (
+      /* 空目录不是死路：给出「上一级 / 换盘 / 去问 Agent」三个出口。
+       * 商业文件管理器（ES、Files、MT）的空态都长这样，而不是一行灰字。 */
+      '<div class="empty">' +
+        '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 15h6"/></svg>' +
+        '<div class="e-title">这个文件夹是空的</div>' +
+        '<div class="e-desc">可以返回上一级换个目录，或者直接让 Agent 帮你在这个目录里干活。</div>' +
+        '<div class="e-actions">' +
+          '<button type="button" class="btn primary" data-empty="up">返回上一级</button>' +
+          '<button type="button" class="btn" data-empty="root">换个磁盘</button>' +
+          '<button type="button" class="btn tertiary" data-empty="ask">让 Agent 来处理</button>' +
+        '</div>' +
+        '<div class="e-tip">长按文件可以加入上下文，随任务一起发给 Agent</div>' +
+      '</div>');
   } catch (e) {
     list.innerHTML = '<div class="empty">' + escapeHtml(e.message) + '</div>';
   }
 }
+
+/* 空目录里的三个出口 */
+$('#fileList').addEventListener('click', e => {
+  const b = e.target.closest('[data-empty]');
+  if (!b) return;
+  e.stopPropagation();
+  const act = b.dataset.empty;
+  if (act === 'up') $('#upDir').click();
+  else if (act === 'root') $('#switchRoot').click();
+  else if (act === 'ask') {
+    const p = state.path || state.root || '';
+    switchTab('task');
+    const ta = $('#prompt');
+    if (ta) {
+      ta.value = '帮我看看这个目录里有什么，可以做什么：' + p;
+      ta.focus();
+      ta.dispatchEvent(new Event('input'));
+    }
+  }
+});
 
 $('#fileList').onclick = async e => {
   const row = e.target.closest('.fileitem');
@@ -2698,7 +2802,7 @@ function switchTab(tab) {
   if (tab === 'screen') screen.open();
   else screen.close();
   if (tab === 'me') renderBackground();
-  if (tab === 'task') { scrollChat(true); clearTaskBadge(); }
+  if (tab === 'task') { scrollChat(true); clearTaskBadge(); updateChatWelcome(); }
   // 搜索按钮只在任务页出现；切走时收起搜索条并清高亮
   $('#chatSearchBtn').classList.toggle('hidden', tab !== 'task');
   if (tab !== 'task') closeChatSearch();

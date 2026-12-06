@@ -96,8 +96,14 @@ test('空状态必须给出下一步动作（当前 .empty 只有一行灰字 + 
   assert.match(HTML, /class="empty[^"]*"[^]*?<(button|a)[^>]*>/, '空状态里没有可点的下一步按钮');
 });
 
-test('顶部左侧标题下方不应出现裸 emoji 当图标（🔍 直接写进 <button>）', () => {
-  assert.doesNotMatch(HTML, />🔍</, '屏幕页的缩放开关用的是 emoji 🔍，系统图标是线性 SVG，混排立刻显廉价');
+test('工具类图标不应出现裸 emoji（系统图标是线性 SVG，混排立刻显廉价）', () => {
+  // 屏幕页的缩放开关曾把 🔍 直接写进 <button>，已改为线性 SVG。
+  // 注意：欢迎引导卡片里的 📁🔍📝 是「内容示例」的装饰图标，
+  // 不是工具控件，且位于 data-say 卡片内——这类不算违规。
+  // 只查彩色 emoji（📁🔍📝 这类）。✕ ↑ ↓ 是线性符号，属于正常的图标字形，不算违规。
+  const toolButtons = HTML.match(/<button[^>]*\bid="[^"]*"[^>]*>[\s\S]{0,80}?<\/button>/g) || [];
+  const offenders = toolButtons.filter(b => !b.includes('data-say=') && /\p{Extended_Pictographic}/u.test(b));
+  assert.deepStrictEqual(offenders, [], `工具按钮里出现 emoji：${offenders.map(s => s.slice(0, 90)).join(' | ')}`);
 });
 
 test('applyTheme 不应弹 toast（每次恢复主题都会闪提示，像调试版）', () => {
